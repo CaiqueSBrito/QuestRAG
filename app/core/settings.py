@@ -6,6 +6,10 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "LangGraph RAG"
 
     EMBEDDING_PROVIDER: Literal["google", "huggingface"] = "huggingface"
+    RERANKER_MODEL: str = Field(
+        default="BAAI/bge-reranker-base",
+        env="RERANKER_MODEL",
+    )
 
     GEMINI_API_KEY: str = Field(..., env="GEMINI_API_KEY")
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
