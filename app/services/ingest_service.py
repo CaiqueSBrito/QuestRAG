@@ -1,18 +1,13 @@
 from fastapi import Depends
+import tiktoken
 from app.repositories.vector_repository import get_vector_store, get_chroma_collection
 from app.rag.loaders.pdf_loader import pdf_loader
-from app.rag.chunks.semantic_chunk import semantic_chunker
+from app.rag.chunks.chunker import chunk_sections
 from app.repositories.vector_repository import get_document_from_vectorstore, get_vector_store
 from app.integrations.embeddings.huggingface_embeddings import get_embedding_function
 
-def ingest_service(query: str = Depends(pdf_loader)):
-    collection = get_chroma_collection()
-    embedder = get_embedding_function()
-    query_embedding = embedder.encode(query)[0].tolist()
-    docs = pdf_loader(query)
-    chunks = semantic_chunker(docs)
-    for i, chunk in enumerate(chunks):
-        page = chunk.metadata.get("page", "na")
-        chunk.metadata["chunk_id"] = f"{query}_page_{page}_{i}"
-    vector_store = get_vector_store(document=chunk, collection=collection)
+def ingest_service(file_path: str):
+    docs = pdf_loader(file_path)
+    chunks = chunk_sections(docs)
+    vector_store = get_vector_store(document=chunks)
     return vector_store

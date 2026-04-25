@@ -25,12 +25,17 @@ def get_chroma_collection(client: ClientAPI = Depends(get_chroma_client)) -> Col
 		)
 	return _collection
 
-def get_vector_store(document: Document, collection: Collection = Depends(get_chroma_collection)) -> Chroma:
-	return Chroma(
-		documents=document,
-        collection=collection,
+def get_vector_store(document: list | None = None) -> Chroma:
+	vector_store = Chroma(
+		collection=get_chroma_collection(),
 		collection_name=settings.CHROMA_COLLECTION_NAME,
+		embedding_function=get_embedding_function(),
 	)
+	
+	if document:
+		vector_store.add_documents(document)
+		
+	return vector_store
 
-def get_document_from_vectorstore( query: str, vector_store: Chroma = Depends(get_vector_store)) -> Document:
-	return vector_store.similarity_search(query)
+def get_document_from_vectorstore(query: str) -> Document:
+	return get_vector_store().similarity_search_with_relevance_scores(query, k=20, score_threshold=0.7)
