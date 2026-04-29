@@ -1,11 +1,16 @@
-from typing import List, TypedDict
+from typing import Any, List, TypedDict
 
 class ChatState(TypedDict):
     question: str 
     context: List[str] #receber no retrieval
+    reranked_context: List[str] | None #receber no rerank
+    scored_context: List[dict[str, Any]] | None #contexto com score do rerank
+    context_excluded: List[dict[str, Any]] | None
     sources: List[str] #receber no retrieval
     retrieval_attempts: int #receber no retrieval
-    max_attempts: int #definido no validate
+    retrieval_score: List[float] | None #receber no retrieval
+    reranked_score: List[float] | None #receber no rerank
+    max_attempts: int | None #definido no validate
+    valid_context: bool | None #definido no validate
     response: str #receber no generate
     chunk_id: List[str] | None #receber no retrieval
-    metadata: List[dict] | None #receber no retrieval

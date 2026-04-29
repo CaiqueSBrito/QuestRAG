@@ -16,19 +16,3 @@ def get_cross_encoder_client() -> CrossEncoder:
         )
 
     return _cross_encoder
-
-
-def score_query_passage_pair(query: str, passage: str) -> float:
-    model = get_cross_encoder_client()
-    score = model.predict([(query, passage)])
-    return float(score[0])
-
-
-def score_query_passage_pairs(query: str, passages: Sequence[str]) -> list[float]:
-    if not passages:
-        return []
-
-    model = get_cross_encoder_client()
-    pairs = [(query, passage) for passage in passages]
-    scores = model.predict(pairs)
-    return [float(score) for score in scores]

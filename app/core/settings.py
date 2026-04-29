@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = Field(..., env="GEMINI_API_KEY")
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
     GEMINI_EMBEDDING_DIMENSIONS: int = 768
-    EMBEDDING_MODEL = Field(..., env="EMBEDDING_MODEL")
+    EMBEDDING_MODEL: str = Field(..., env="EMBEDDING_MODEL")
     
     CHROMA_API_KEY: str = Field(
         ...,
