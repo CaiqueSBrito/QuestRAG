@@ -2,6 +2,7 @@ from app.state.chat_state import ChatState
 from app.schemas.chat_schema import ChatResponse
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import SystemMessage, HumanMessage
+from app.core.settings import settings
 from app.prompts.generation_prompt import GENERATION_SYSTEM_PROMPT, GENERATION_USER_PROMPT
 
 
@@ -24,7 +25,10 @@ def generate_node(state: ChatState) -> dict:
         HumanMessage(content=user_prompt),
     ]
 
-    llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash")
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash",
+        api_key=settings.GEMINI_API_KEY,
+    )
     response = llm.invoke(messages)
 
     state["response"] = response.content

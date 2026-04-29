@@ -1,6 +1,6 @@
-# LangGraph RAG API
+# QuestRAG
 
-API RAG para ingestao de PDFs, indexacao em ChromaDB e resposta com recuperacao de contexto usando FastAPI, LangGraph, LangChain, embeddings HuggingFace, reranker CrossEncoder e Gemini.
+Sistema RAG para geracao de cadernos de questoes para concursos publicos, com ingestao de PDFs, indexacao em ChromaDB e resposta com recuperacao de contexto usando FastAPI, LangGraph, LangChain, embeddings HuggingFace, reranker CrossEncoder e Gemini.
 
 ## Arquitetura
 

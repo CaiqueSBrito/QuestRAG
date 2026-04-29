@@ -1,7 +1,9 @@
 from app.state.chat_state import ChatState
 from app.services.rerank_service import score_query_passage_pairs
 
-MIN_RERANK_SCORE = 0.5
+MIN_RERANK_SCORE = 0.0
+MAX_RERANKED_CONTEXTS = 8
+FALLBACK_TOP_CONTEXTS = 5
 
 
 def rerank_node(state: ChatState) -> ChatState:
@@ -39,7 +41,10 @@ def rerank_node(state: ChatState) -> ChatState:
         item
         for item in scored_passages
         if item["rerank_score"] is not None and item["rerank_score"] >= MIN_RERANK_SCORE
-    ]
+    ][:MAX_RERANKED_CONTEXTS]
+
+    if not filtered_passages:
+        filtered_passages = scored_passages[:FALLBACK_TOP_CONTEXTS]
 
     state["reranked_context"] = [item["context"] for item in filtered_passages]
     state["reranked_score"] = [item["rerank_score"] for item in filtered_passages]

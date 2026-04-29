@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QuestRAG - Sistema RAG para geração de cadernos de questões para concursos públicos">
+    <title>QuestRAG - Cadernos de Questões para Concursos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background animated blobs -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    </svg>
+                </div>
+                <h1>Quest<span class="accent">RAG</span></h1>
+            </div>
+            <p class="subtitle">Cadernos de questões inteligentes para concursos</p>
+            <div class="status-indicator" id="statusIndicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Conectando...</span>
+            </div>
+        </header>
+
+        <!-- Main content with tabs -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="chat" id="tabChat">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                Gerar Questões
+            </button>
+            <button class="tab-btn" data-tab="upload" id="tabUpload">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                Enviar Material
+            </button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Chat Tab -->
+            <section class="tab-panel active" id="panelChat">
+                <div class="chat-container">
+                    <!-- Messages area -->
+                    <div class="messages-area" id="messagesArea">
+                        <div class="welcome-message">
+                            <div class="welcome-icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                </svg>
+                            </div>
+                            <h2>Bem-vindo ao QuestRAG!</h2>
+                            <p>Envie um PDF na aba <strong>"Enviar Material"</strong> e depois peça aqui para gerar questões sobre o conteúdo.</p>
+                            <div class="example-prompts">
+                                <span class="example-label">Exemplos:</span>
+                                <button class="example-btn" onclick="fillExample(this)">Crie 5 questões sobre direito constitucional</button>
+                                <button class="example-btn" onclick="fillExample(this)">Monte um simulado sobre o conteúdo do documento</button>
+                                <button class="example-btn" onclick="fillExample(this)">Gere questões de múltipla escolha sobre o tema principal</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input area -->
+                    <div class="input-area">
+                        <div class="input-wrapper">
+                            <textarea
+                                id="questionInput"
+                                placeholder="Ex: Crie um caderno com 10 questões sobre direito administrativo..."
+                                rows="1"
+                                maxlength="2000"
+                            ></textarea>
+                            <button class="send-btn" id="sendBtn" onclick="sendQuestion()" disabled>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"/>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="input-footer">
+                            <span class="char-count" id="charCount">0 / 2000</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upload Tab -->
+            <section class="tab-panel" id="panelUpload">
+                <div class="upload-container">
+                    <div
+                        class="drop-zone"
+                        id="dropZone"
+                        ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)"
+                        ondrop="handleDrop(event)"
+                    >
+                        <div class="drop-zone-content">
+                            <div class="upload-icon">
+                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="12" y1="18" x2="12" y2="12"/>
+                                    <line x1="9" y1="15" x2="12" y2="12"/>
+                                    <line x1="15" y1="15" x2="12" y2="12"/>
+                                </svg>
+                            </div>
+                            <h3>Arraste seu PDF aqui</h3>
+                            <p>ou clique para selecionar</p>
+                            <span class="file-hint">Apenas arquivos .pdf</span>
+                        </div>
+                        <input type="file" id="fileInput" accept=".pdf" onchange="handleFileSelect(event)" hidden>
+                    </div>
+
+                    <!-- Upload progress -->
+                    <div class="upload-progress hidden" id="uploadProgress">
+                        <div class="progress-info">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                            <span class="progress-filename" id="progressFilename">documento.pdf</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <span class="progress-status" id="progressStatus">Enviando...</span>
+                    </div>
+
+                    <!-- Upload history -->
+                    <div class="upload-history" id="uploadHistory">
+                        <h4>Documentos indexados</h4>
+                        <div class="history-list" id="historyList">
+                            <p class="empty-history">Nenhum documento enviado ainda.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

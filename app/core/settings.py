@@ -3,7 +3,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "LangGraph RAG"
+    PROJECT_NAME: str = "QuestRAG"
+    PROJECT_DESCRIPTION: str = "Sistema RAG para geracao de cadernos de questoes para concursos publicos"
+    PROJECT_VERSION: str = "0.0.1"
 
     EMBEDDING_PROVIDER: Literal["google", "huggingface"] = "huggingface"
     RERANKER_MODEL: str = Field(

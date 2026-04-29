@@ -14,6 +14,13 @@ from langchain_core.documents import Document
 import app.services.ingest_service as ingest_module
 from app.rag.chunks.chunker import chunker
 from app.utils.organizer_retrieve import organizer_retrieve
+from app.nodes.validate_context_node import (
+    ContextValidation,
+    _apply_validation_result,
+    _build_local_validation,
+    _parse_validation_response,
+)
+from app.graphs.rag_graph import route_after_validate
 
 
 class RagUnitsTest(unittest.TestCase):
@@ -74,6 +81,112 @@ class RagUnitsTest(unittest.TestCase):
 
         self.assertEqual(result, {"document_source": "arquivo.pdf", "chunks_count": 1})
         self.assertEqual(indexed_documents[0].metadata["source"], "arquivo.pdf")
+
+    def test_context_validation_requires_sufficient_confidence_and_evidence(self) -> None:
+        state = {
+            "question": "Monte questoes sobre direito constitucional",
+            "context": ["Texto sobre direito constitucional."],
+        }
+        validation = ContextValidation(
+            answerability="sufficient",
+            confidence=0.9,
+            reason="O contexto fala diretamente do tema.",
+            evidence=["direito constitucional"],
+        )
+
+        result = _apply_validation_result(state, validation)
+
+        self.assertTrue(result["valid_context"])
+        self.assertEqual(result["validation_answerability"], "sufficient")
+        self.assertEqual(result["validation_confidence"], 0.9)
+
+    def test_context_validation_accepts_partial_usable_context(self) -> None:
+        state = {
+            "question": "Monte questoes sobre direito constitucional",
+            "context": ["Texto generico."],
+        }
+        validation = ContextValidation(
+            answerability="partial",
+            confidence=0.8,
+            reason="O contexto e relacionado, mas insuficiente.",
+            evidence=["Texto generico"],
+        )
+
+        result = _apply_validation_result(state, validation)
+
+        self.assertTrue(result["valid_context"])
+
+    def test_context_validation_rejects_insufficient_context(self) -> None:
+        state = {
+            "question": "Monte questoes sobre direito constitucional",
+            "context": ["Texto irrelevante."],
+        }
+        validation = ContextValidation(
+            answerability="insufficient",
+            confidence=0.9,
+            reason="O contexto nao cobre o tema.",
+            evidence=["Texto irrelevante"],
+        )
+
+        result = _apply_validation_result(state, validation)
+
+        self.assertFalse(result["valid_context"])
+
+    def test_parse_validation_response_accepts_json_code_fence(self) -> None:
+        validation = _parse_validation_response(
+            """```json
+            {
+              "answerability": "sufficient",
+              "confidence": 0.72,
+              "reason": "Ha evidencias diretas.",
+              "evidence": ["trecho relevante"]
+            }
+            ```"""
+        )
+
+        self.assertEqual(validation.answerability, "sufficient")
+        self.assertEqual(validation.confidence, 0.72)
+
+    def test_route_after_validate_fallbacks_when_validation_rejects_context(self) -> None:
+        state = {
+            "question": "Crie um caderno de questoes sobre ossos",
+            "context": ["Curiosidades sobre os ossos"],
+            "valid_context": False,
+        }
+
+        self.assertEqual(route_after_validate(state), "fallback")
+
+    def test_route_after_validate_continues_when_validation_approves_context(self) -> None:
+        state = {
+            "question": "Crie um caderno de questoes sobre ossos",
+            "context": ["Curiosidades sobre os ossos"],
+            "valid_context": True,
+        }
+
+        self.assertEqual(route_after_validate(state), "rerank")
+
+    def test_route_after_validate_fallbacks_when_context_is_empty(self) -> None:
+        state = {
+            "question": "Crie um caderno de questoes sobre ossos",
+            "context": [],
+            "valid_context": False,
+        }
+
+        self.assertEqual(route_after_validate(state), "fallback")
+
+    def test_local_validation_approves_question_generation_context(self) -> None:
+        validation = _build_local_validation(
+            question="Crie um caderno de questoes sobre ossos",
+            context=[
+                "Curiosidades sobre os ossos. Os bebes nascem com cerca de 300 ossos.",
+                "Os ossos produzem sangue por meio da medula ossea.",
+            ],
+            retrieval_scores=[0.58, 0.54],
+        )
+
+        self.assertEqual(validation.answerability, "sufficient")
+        self.assertGreaterEqual(validation.confidence, 0.65)
+        self.assertTrue(validation.evidence)
 
 
 if __name__ == "__main__":

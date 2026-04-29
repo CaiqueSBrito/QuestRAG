@@ -34,7 +34,15 @@ def fallback_node(state: ChatState) -> ChatState:
     """Stores rejected context and resets transient retrieval data."""
     question = state.get("question", "")
     excluded_context = state.get("context_excluded") or []
-    excluded_context.extend(_build_excluded_context(state))
+    rejected_context = _build_excluded_context(state)
+    last_validation = {
+        "valid_context": state.get("valid_context"),
+        "validation_confidence": state.get("validation_confidence"),
+        "validation_reason": state.get("validation_reason"),
+        "validation_answerability": state.get("validation_answerability"),
+        "validation_evidence": state.get("validation_evidence") or [],
+    }
+    excluded_context.extend(rejected_context)
 
     state["context_excluded"] = excluded_context
     state["context"] = []
@@ -45,6 +53,10 @@ def fallback_node(state: ChatState) -> ChatState:
     state["reranked_context"] = []
     state["reranked_score"] = []
     state["valid_context"] = None
+    state["validation_confidence"] = None
+    state["validation_reason"] = None
+    state["validation_answerability"] = None
+    state["validation_evidence"] = []
 
     max_attempts = state.get("max_attempts") or 3
     retrieval_attempts = state.get("retrieval_attempts") or 0
@@ -53,6 +65,20 @@ def fallback_node(state: ChatState) -> ChatState:
         state["response"] = ""
         return state
 
+    best_context = state.get("context_excluded") or []
+    state["context"] = [item["context"] for item in best_context[:5] if item.get("context")]
+    state["sources"] = [item["source"] for item in best_context[:5] if item.get("source")]
+    state["chunk_id"] = [item["chunk_id"] for item in best_context[:5] if item.get("chunk_id")]
+    state["retrieval_score"] = [
+        item["retrieval_score"]
+        for item in best_context[:5]
+        if item.get("retrieval_score") is not None
+    ]
+    state["valid_context"] = last_validation["valid_context"]
+    state["validation_confidence"] = last_validation["validation_confidence"]
+    state["validation_reason"] = last_validation["validation_reason"]
+    state["validation_answerability"] = last_validation["validation_answerability"]
+    state["validation_evidence"] = last_validation["validation_evidence"]
     state["response"] = (
         "O contexto recuperado nao contem informacoes suficientes para criar "
         "um caderno de questoes confiavel sobre esse pedido.\n\n"

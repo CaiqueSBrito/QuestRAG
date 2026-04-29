@@ -5,7 +5,7 @@ from app.api.routes.document_routes import router as document_router
 from app.core.settings import settings
 
 
-app = FastAPI(title=settings.PROJECT_NAME)
+app = FastAPI(title=settings.PROJECT_NAME, description=settings.PROJECT_DESCRIPTION, version=settings.PROJECT_VERSION)
 
 app.include_router(document_router)
 app.include_router(chat_router)

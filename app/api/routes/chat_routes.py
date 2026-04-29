@@ -20,6 +20,10 @@ def chat(request: ChatRequest) -> ChatResponse:
         "reranked_score": None,
         "max_attempts": request.max_attempts,
         "valid_context": None,
+        "validation_confidence": None,
+        "validation_reason": None,
+        "validation_answerability": None,
+        "validation_evidence": None,
         "response": "",
         "chunk_id": None,
     }
@@ -43,4 +47,8 @@ def chat(request: ChatRequest) -> ChatResponse:
         retrieval_score=result.get("retrieval_score"),
         reranked_score=result.get("reranked_score"),
         valid_context=result.get("valid_context"),
+        validation_confidence=result.get("validation_confidence"),
+        validation_reason=result.get("validation_reason"),
+        validation_answerability=result.get("validation_answerability"),
+        validation_evidence=result.get("validation_evidence"),
     )

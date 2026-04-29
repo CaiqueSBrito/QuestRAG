@@ -17,3 +17,7 @@ class ChatResponse(BaseModel):
     retrieval_score: list[float] | None = Field(default=None, description="Scores da busca vetorial")
     reranked_score: list[float] | None = Field(default=None, description="Scores do reranker")
     valid_context: bool | None = Field(default=None, description="Indica se o contexto foi validado")
+    validation_confidence: float | None = Field(default=None, description="Confianca da validacao do contexto")
+    validation_reason: str | None = Field(default=None, description="Justificativa da validacao do contexto")
+    validation_answerability: str | None = Field(default=None, description="Classificacao de suficiência do contexto")
+    validation_evidence: list[str] | None = Field(default=None, description="Evidencias usadas na validacao")

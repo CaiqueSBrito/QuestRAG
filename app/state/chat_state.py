@@ -12,5 +12,9 @@ class ChatState(TypedDict):
     reranked_score: List[float] | None #receber no rerank
     max_attempts: int | None #definido no validate
     valid_context: bool | None #definido no validate
+    validation_confidence: float | None
+    validation_reason: str | None
+    validation_answerability: str | None
+    validation_evidence: List[str] | None
     response: str #receber no generate
     chunk_id: List[str] | None #receber no retrieval

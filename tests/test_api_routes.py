@@ -29,6 +29,10 @@ class FakeRagApp:
             "retrieval_score": [0.9],
             "reranked_score": [0.8],
             "valid_context": True,
+            "validation_confidence": 0.9,
+            "validation_reason": "Contexto suficiente",
+            "validation_answerability": "sufficient",
+            "validation_evidence": ["Contexto recuperado"],
         }
 
 
@@ -60,6 +64,7 @@ class ApiRoutesTest(unittest.TestCase):
         self.assertEqual(payload["sources"], ["arquivo.pdf"])
         self.assertEqual(payload["chunk_id"], ["chunk-1"])
         self.assertEqual(payload["max_attempts"], 2)
+        self.assertEqual(payload["validation_answerability"], "sufficient")
 
     def test_document_ingest_uses_temporary_file(self) -> None:
         captured_path = None
