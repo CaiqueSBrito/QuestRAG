@@ -34,7 +34,6 @@ def chunker(docs: Document) -> list[Document]:
 		return chunks
 
 	def _make_chunk_id(file_path: str, section: str, index: int, content: str = "") -> str:
-		# Include content prefix to avoid collisions when file+section+index repeats
 		"""
 		Make a unique id for each chunk.
 		"""

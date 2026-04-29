@@ -27,7 +27,6 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=FRONTEND_DIR, **kwargs)
 
-    # --- Proxy helpers ---------------------------------------------------
     def _is_api(self):
         return self.path.startswith(("/chat", "/documents", "/health"))
 
@@ -68,7 +67,6 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(f'{{"detail":"Proxy error: {e}"}}'.encode())
 
-    # --- HTTP methods ----------------------------------------------------
     def do_GET(self):
         if self._is_api():
             self._proxy("GET")

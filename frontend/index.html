@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Background animated blobs -->
     <div class="bg-blobs">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
@@ -19,7 +18,6 @@
     </div>
 
     <div class="app-container">
-        <!-- Header -->
         <header class="header">
             <div class="logo">
                 <div class="logo-icon">
@@ -37,7 +35,6 @@
             </div>
         </header>
 
-        <!-- Main content with tabs -->
         <nav class="tab-nav">
             <button class="tab-btn active" data-tab="chat" id="tabChat">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -56,10 +53,8 @@
         </nav>
 
         <main class="main-content">
-            <!-- Chat Tab -->
             <section class="tab-panel active" id="panelChat">
                 <div class="chat-container">
-                    <!-- Messages area -->
                     <div class="messages-area" id="messagesArea">
                         <div class="welcome-message">
                             <div class="welcome-icon">
@@ -80,7 +75,6 @@
                         </div>
                     </div>
 
-                    <!-- Input area -->
                     <div class="input-area">
                         <div class="input-wrapper">
                             <textarea
@@ -103,7 +97,6 @@
                 </div>
             </section>
 
-            <!-- Upload Tab -->
             <section class="tab-panel" id="panelUpload">
                 <div class="upload-container">
                     <div
@@ -130,7 +123,6 @@
                         <input type="file" id="fileInput" accept=".pdf" onchange="handleFileSelect(event)" hidden>
                     </div>
 
-                    <!-- Upload progress -->
                     <div class="upload-progress hidden" id="uploadProgress">
                         <div class="progress-info">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -145,7 +137,6 @@
                         <span class="progress-status" id="progressStatus">Enviando...</span>
                     </div>
 
-                    <!-- Upload history -->
                     <div class="upload-history" id="uploadHistory">
                         <h4>Documentos indexados</h4>
                         <div class="history-list" id="historyList">

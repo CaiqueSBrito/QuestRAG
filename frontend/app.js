@@ -1,14 +1,7 @@
-/* ============================================
-   QuestRAG — Frontend Application Logic
-   ============================================ */
-
 const API_BASE = "";
-
-// ---- State ----
 let isLoading = false;
 const uploadedDocs = [];
 
-// ---- DOM refs ----
 const messagesArea    = document.getElementById("messagesArea");
 const questionInput   = document.getElementById("questionInput");
 const sendBtn         = document.getElementById("sendBtn");
@@ -24,9 +17,6 @@ const progressFill    = document.getElementById("progressFill");
 const progressStatus  = document.getElementById("progressStatus");
 const historyList     = document.getElementById("historyList");
 
-// ============================================
-//  TAB NAVIGATION
-// ============================================
 document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -40,9 +30,7 @@ function capitalize(s) {
     return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// ============================================
-//  HEALTH CHECK
-// ============================================
+
 async function checkHealth() {
     try {
         const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(4000) });
@@ -61,9 +49,6 @@ async function checkHealth() {
 checkHealth();
 setInterval(checkHealth, 15000);
 
-// ============================================
-//  TEXT INPUT
-// ============================================
 questionInput.addEventListener("input", () => {
     autoResize(questionInput);
     const len = questionInput.value.trim().length;
@@ -89,33 +74,24 @@ function autoResize(el) {
     el.style.height = Math.min(el.scrollHeight, 120) + "px";
 }
 
-// ============================================
-//  EXAMPLE PROMPTS
-// ============================================
 function fillExample(btn) {
     questionInput.value = btn.textContent;
     questionInput.dispatchEvent(new Event("input"));
     questionInput.focus();
 }
 
-// ============================================
-//  CHAT — SEND QUESTION
-// ============================================
 async function sendQuestion() {
     const question = questionInput.value.trim();
     if (!question || isLoading) return;
 
-    // Clear welcome if present
     const welcome = messagesArea.querySelector(".welcome-message");
     if (welcome) welcome.remove();
 
-    // Show user message
     appendMessage("user", question);
     questionInput.value = "";
     questionInput.dispatchEvent(new Event("input"));
     autoResize(questionInput);
 
-    // Show loading
     isLoading = true;
     sendBtn.classList.remove("enabled");
     sendBtn.disabled = true;
@@ -145,9 +121,6 @@ async function sendQuestion() {
     }
 }
 
-// ============================================
-//  CHAT — MESSAGE RENDERING
-// ============================================
 function appendMessage(role, text) {
     const msg = document.createElement("div");
     msg.className = `message ${role}`;
@@ -184,7 +157,6 @@ function appendAssistantMessage(data) {
     content.className = "message-content";
     content.innerHTML = renderMarkdown(data.response || "Sem resposta.");
 
-    // Metadata badges
     const meta = document.createElement("div");
     meta.className = "message-meta";
 
@@ -249,43 +221,28 @@ function scrollToBottom() {
     });
 }
 
-// ============================================
-//  SIMPLE MARKDOWN RENDERER
-// ============================================
 function renderMarkdown(text) {
     if (!text) return "";
 
-    // Escape HTML
     let html = text
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-    // Headers
     html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
     html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
     html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
 
-    // Bold and italic
     html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
 
-    // Inline code
     html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-
-    // Horizontal rule
     html = html.replace(/^---$/gm, "<hr>");
-
-    // Unordered lists
     html = html.replace(/^[-*] (.+)$/gm, "<li>$1</li>");
 
-    // Ordered lists
     html = html.replace(/^\d+\.\s(.+)$/gm, "<li>$1</li>");
-
-    // Wrap consecutive <li> in <ul>
     html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, "<ul>$1</ul>");
 
-    // Paragraphs — wrap remaining lines
     html = html
         .split("\n\n")
         .map((block) => {
@@ -299,9 +256,6 @@ function renderMarkdown(text) {
     return html;
 }
 
-// ============================================
-//  FILE UPLOAD — DRAG & DROP
-// ============================================
 dropZone.addEventListener("click", () => fileInput.click());
 
 function handleDragOver(e) {
@@ -328,23 +282,18 @@ function handleFileSelect(e) {
     fileInput.value = "";
 }
 
-// ============================================
-//  FILE UPLOAD — API CALL
-// ============================================
 async function uploadFile(file) {
     if (!file.name.toLowerCase().endsWith(".pdf")) {
         alert("Apenas arquivos PDF são aceitos.");
         return;
     }
 
-    // Show progress
     uploadProgress.classList.remove("hidden");
     progressFilename.textContent = file.name;
     progressFill.style.width = "0%";
     progressStatus.textContent = "Enviando...";
     progressStatus.className = "progress-status";
 
-    // Animate progress bar
     let fakeProgress = 0;
     const interval = setInterval(() => {
         fakeProgress = Math.min(fakeProgress + Math.random() * 15, 85);
@@ -394,7 +343,6 @@ async function uploadFile(file) {
 }
 
 function addHistoryItem(data) {
-    // Remove empty placeholder
     const empty = historyList.querySelector(".empty-history");
     if (empty) empty.remove();
 
