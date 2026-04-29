@@ -1,4 +1,7 @@
-def organizer_retrieve(docs_retrieved):
+from langchain_core.documents import Document
+
+
+def organizer_retrieve(docs_retrieved: list[Document] | list[tuple[Document, float]]) -> dict:
     """Organizes the retrieved documents into a list of context, sources, and chunk_ids.
     
     Args:
@@ -12,13 +15,16 @@ def organizer_retrieve(docs_retrieved):
     chunk_ids = []
     scores = []
 
-    for doc, score in docs_retrieved:
+    for item in docs_retrieved:
+        if isinstance(item, tuple):
+            doc, score = item
+        else:
+            doc = item
+            score = doc.metadata.get("retrieval_score", 0)
+
         context.append(doc.page_content)
         scores.append(float(score))
-        
-        source = doc.metadata.get("file_path", "unknown")
-        sources.append(source)
-        
+        sources.append(doc.metadata.get("source", "unknown"))
         chunk_ids.append(doc.metadata.get("chunk_id", ""))
 
     return {

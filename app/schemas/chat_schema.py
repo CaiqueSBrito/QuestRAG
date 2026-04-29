@@ -1,15 +1,19 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
 
-class ChatMessage(BaseModel):
-    text: str = Field(..., description="Texto da mensagem")
+
+class ChatRequest(BaseModel):
+    question: str = Field(..., min_length=1, description="Pergunta do usuario")
+    max_attempts: int = Field(default=3, ge=1, le=10, description="Numero maximo de tentativas de recuperacao")
+
 
 class ChatResponse(BaseModel):
     question: str = Field(..., description="Pergunta feita")
-    context: List[str] = Field(..., description="Contexto da pergunta")
-    sources: List[str] = Field(..., description="Fontes da pergunta")
-    retrieval_attempts: int = Field(..., description="Número de tentativas de recuperação")
-    max_attempts: int = Field(..., description="Número máximo de tentativas")
     response: str = Field(..., description="Resposta gerada")
-    chunk_id: List[str] = Field(..., description="ID do chunk")
-    metadata: List[dict] = Field(..., description="Metadados do chunk")
+    context: list[str] = Field(default_factory=list, description="Contextos usados na resposta")
+    sources: list[str] = Field(default_factory=list, description="Fontes recuperadas")
+    chunk_id: list[str] = Field(default_factory=list, description="IDs dos chunks recuperados")
+    retrieval_attempts: int = Field(default=0, description="Numero de tentativas de recuperacao")
+    max_attempts: int = Field(default=3, description="Numero maximo de tentativas")
+    retrieval_score: list[float] | None = Field(default=None, description="Scores da busca vetorial")
+    reranked_score: list[float] | None = Field(default=None, description="Scores do reranker")
+    valid_context: bool | None = Field(default=None, description="Indica se o contexto foi validado")

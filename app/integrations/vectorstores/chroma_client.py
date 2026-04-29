@@ -1,7 +1,7 @@
 import chromadb
 from chromadb import ClientAPI
 from app.core.settings import settings
-from chromadb.api.types import Collection
+from chromadb.api.models.Collection import Collection
 
 _client: ClientAPI | None = None
 def get_chroma_client() -> ClientAPI:

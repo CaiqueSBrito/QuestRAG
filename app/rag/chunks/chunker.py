@@ -1,6 +1,5 @@
 import tiktoken
 import hashlib
-from langchain_text_splitters import SemanticChunker
 from langchain_core.documents import Document
 from app.integrations.embeddings.huggingface_embeddings import get_embedding_function
 
@@ -11,7 +10,7 @@ def chunker(docs: Document) -> list[Document]:
 	OVERLAP_TOKENS = 50
 
 	def _get_encoder():
-		return tiktoken.get_encoding("gpt-4o-mini")
+		return tiktoken.get_encoding("o200k_base")
 
 	def _count_tokens(text: str) -> int:
 		encoder = _get_encoder()
@@ -46,18 +45,18 @@ def chunker(docs: Document) -> list[Document]:
 		chunks = []
 
 		for raw_sel in raw_selections:
-			content = raw_sel.get("page_content")
+			content = raw_sel.page_content
 			if not content:
 				continue
 			
-			metadata = raw_sel.get("metadata", {})
+			metadata = raw_sel.metadata or {}
 			spliter = _split_text(content, MAX_TOKENS, OVERLAP_TOKENS)
 			
 			for i, sp in enumerate(spliter):
 				chunk_metadata = metadata.copy()
 				
-				file_path = metadata.get("file_path", "unknown")
-				section = metadata.get("section", "unknown")
+				file_path = metadata.get("source", "unknown")
+				section = str(metadata.get("page", "unknown"))
 				
 				chunk_metadata["chunk_id"] = _make_chunk_id(file_path, section, i, sp)
 				
@@ -65,4 +64,4 @@ def chunker(docs: Document) -> list[Document]:
 		
 		return chunks
 
-	
+	return chunk_sections(docs)
