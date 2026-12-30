@@ -2,6 +2,7 @@ from typing import Any, List, TypedDict
 
 class ChatState(TypedDict):
     question: str 
+    tenant_id: str
     context: List[str] #receber no retrieval
     reranked_context: List[str] | None #receber no rerank
     scored_context: List[dict[str, Any]] | None #contexto com score do rerank

@@ -1,9 +1,11 @@
+import tempfile
 import unittest
-from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from app.api.routes import chat_routes, document_routes
+from app.api.routes import chat_routes
+from app.core.settings import settings
 from app.main import app
 
 
@@ -29,7 +31,10 @@ class FakeRagApp:
 
 class ApiRoutesTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.client = TestClient(app)
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.enterContext(patch.object(settings, "JOB_DB_PATH", f"{directory.name}/jobs.sqlite3"))
+        self.client = self.enterContext(TestClient(app))
 
     def test_health_check(self) -> None:
         response = self.client.get("/health")
@@ -56,39 +61,6 @@ class ApiRoutesTest(unittest.TestCase):
         self.assertEqual(payload["chunk_id"], ["chunk-1"])
         self.assertEqual(payload["max_attempts"], 2)
         self.assertEqual(payload["validation_answerability"], "sufficient")
-
-    def test_document_ingest_uses_temporary_file(self) -> None:
-        captured_path = None
-
-        def fake_ingest_service(file_path: str, source_name: str | None = None) -> dict:
-            nonlocal captured_path
-            captured_path = file_path
-            self.assertTrue(Path(file_path).exists())
-            self.assertEqual(source_name, "arquivo.pdf")
-            return {"document_source": source_name, "chunks_count": 3}
-
-        original_ingest_service = document_routes.ingest_service
-        document_routes.ingest_service = fake_ingest_service
-
-        try:
-            response = self.client.post(
-                "/documents/ingest",
-                files={"file": ("arquivo.pdf", b"%PDF-1.4\nfake", "application/pdf")},
-            )
-        finally:
-            document_routes.ingest_service = original_ingest_service
-
-        self.assertEqual(response.status_code, 201)
-        self.assertFalse(Path(captured_path).exists())
-        self.assertEqual(
-            response.json(),
-            {
-                "filename": "arquivo.pdf",
-                "document_source": "arquivo.pdf",
-                "chunks_count": 3,
-                "status": "indexed",
-            },
-        )
 
     def test_document_ingest_rejects_non_pdf(self) -> None:
         response = self.client.post(

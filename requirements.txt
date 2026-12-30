@@ -8,6 +8,10 @@ pydantic-settings==2.13.1
 python-multipart==0.0.26
 uvicorn==0.44.0
 
+# Optional tracing
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-grpc==1.46.2
+
 # PDF ingestion and orchestration
 pypdf==6.10.1
 tiktoken==0.12.0

@@ -1,0 +1,146 @@
+[
+  {
+    "source": "universidade-aurora.pdf",
+    "page": 1,
+    "question": "Na Universidade Aurora, até quando dá para pausar o curso depois que as aulas começam?",
+    "evidence": "em até 15 dias corridos"
+  },
+  {
+    "source": "universidade-falésia.pdf",
+    "page": 1,
+    "question": "Qual é o prazo da Universidade Falésia para suspender temporariamente os estudos?",
+    "evidence": "em até 40 dias corridos"
+  },
+  {
+    "source": "universidade-boreal.pdf",
+    "page": 2,
+    "question": "Quanto preciso comparecer às aulas para não reprovar por falta na Universidade Boreal?",
+    "evidence": "pelo menos 71 por cento"
+  },
+  {
+    "source": "universidade-girassol.pdf",
+    "page": 2,
+    "question": "Qual presença mínima a Universidade Girassol exige em cada matéria?",
+    "evidence": "pelo menos 76 por cento"
+  },
+  {
+    "source": "universidade-cedro.pdf",
+    "page": 3,
+    "question": "Faltei à prova na Universidade Cedro. Em quanto tempo preciso pedir outra?",
+    "evidence": "em até 48 horas após"
+  },
+  {
+    "source": "universidade-horizonte.pdf",
+    "page": 3,
+    "question": "Quantas horas tenho para solicitar a reposição de uma avaliação perdida na Universidade Horizonte?",
+    "evidence": "em até 108 horas após"
+  },
+  {
+    "source": "universidade-delta.pdf",
+    "page": 4,
+    "question": "Por quanto tempo posso ficar com um livro da biblioteca da Universidade Delta?",
+    "evidence": "no máximo 8 dias, com"
+  },
+  {
+    "source": "universidade-ipê.pdf",
+    "page": 4,
+    "question": "Qual o limite para devolver uma obra emprestada na Universidade Ipê?",
+    "evidence": "no máximo 16 dias, com"
+  },
+  {
+    "source": "universidade-esmeralda.pdf",
+    "page": 5,
+    "question": "Quanto se paga por dia ao atrasar um livro na Universidade Esmeralda?",
+    "evidence": "é de 90 centavos por"
+  },
+  {
+    "source": "universidade-jangada.pdf",
+    "page": 5,
+    "question": "Qual é a penalidade diária por devolução atrasada na Universidade Jangada?",
+    "evidence": "é de 150 centavos por"
+  },
+  {
+    "source": "universidade-falésia.pdf",
+    "page": 6,
+    "question": "Qual o valor da ajuda financeira mensal para alunos carentes da Universidade Falésia?",
+    "evidence": "corresponde a 480 reais e"
+  },
+  {
+    "source": "universidade-aurora.pdf",
+    "page": 6,
+    "question": "Quanto recebe por mês um aluno de baixa renda contemplado pela Universidade Aurora?",
+    "evidence": "corresponde a 310 reais e"
+  },
+  {
+    "source": "universidade-girassol.pdf",
+    "page": 7,
+    "question": "Quantas horas de estágio são necessárias para se formar na Universidade Girassol?",
+    "evidence": "no mínimo 280 horas supervisionadas."
+  },
+  {
+    "source": "universidade-boreal.pdf",
+    "page": 7,
+    "question": "Qual a carga mínima de prática supervisionada na Universidade Boreal?",
+    "evidence": "no mínimo 180 horas supervisionadas."
+  },
+  {
+    "source": "universidade-horizonte.pdf",
+    "page": 8,
+    "question": "Quanto tempo antes da apresentação a banca recebe o TCC na Universidade Horizonte?",
+    "evidence": "antecedência de 26 dias em"
+  },
+  {
+    "source": "universidade-cedro.pdf",
+    "page": 8,
+    "question": "Com que antecedência devo entregar a monografia aos avaliadores na Universidade Cedro?",
+    "evidence": "antecedência de 13 dias em"
+  },
+  {
+    "source": "universidade-ipê.pdf",
+    "page": 9,
+    "question": "Depois do fim do semestre, quando acontece a formatura na Universidade Ipê?",
+    "evidence": "em até 43 dias após"
+  },
+  {
+    "source": "universidade-delta.pdf",
+    "page": 9,
+    "question": "Em quanto tempo é realizada a cerimônia de formatura da Universidade Delta?",
+    "evidence": "em até 37 dias após"
+  },
+  {
+    "source": "universidade-jangada.pdf",
+    "page": 10,
+    "question": "Quantos créditos preciso ter para mudar de outra faculdade para a Universidade Jangada?",
+    "evidence": "ao menos 54 créditos no"
+  },
+  {
+    "source": "universidade-esmeralda.pdf",
+    "page": 10,
+    "question": "Qual o mínimo já cursado para entrar por transferência na Universidade Esmeralda?",
+    "evidence": "ao menos 47 créditos no"
+  },
+  {
+    "source": "universidade-aurora.pdf",
+    "page": 11,
+    "question": "Por quanto tempo posso reservar um computador na Universidade Aurora?",
+    "evidence": "por até 65 minutos consecutivos."
+  },
+  {
+    "source": "universidade-falésia.pdf",
+    "page": 11,
+    "question": "Qual a duração máxima de uso individual de uma máquina do laboratório da Universidade Falésia?",
+    "evidence": "por até 115 minutos consecutivos."
+  },
+  {
+    "source": "universidade-cedro.pdf",
+    "page": 12,
+    "question": "Não concordo com minha nota na Universidade Cedro. Até quando posso recorrer?",
+    "evidence": "em até 3 dias úteis"
+  },
+  {
+    "source": "universidade-horizonte.pdf",
+    "page": 12,
+    "question": "Qual é o prazo para contestar o resultado de uma prova na Universidade Horizonte?",
+    "evidence": "em até 59 dias úteis"
+  }
+]

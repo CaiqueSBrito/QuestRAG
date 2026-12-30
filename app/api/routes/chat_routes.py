@@ -1,15 +1,21 @@
-from fastapi import APIRouter, HTTPException, status
+import logging
 
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.core.security import current_tenant
+from app.core.telemetry import span
 from app.graphs.rag_graph import app as rag_app
 from app.schemas.chat_schema import ChatRequest, ChatResponse
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 @router.post("", response_model=ChatResponse, status_code=status.HTTP_200_OK)
-def chat(request: ChatRequest) -> ChatResponse:
+def chat(request: ChatRequest, tenant: str = Depends(current_tenant)) -> ChatResponse:
     initial_state = {
         "question": request.question,
+        "tenant_id": tenant,
         "context": [],
         "reranked_context": None,
         "scored_context": None,
@@ -29,12 +35,11 @@ def chat(request: ChatRequest) -> ChatResponse:
     }
 
     try:
-        result = rag_app.invoke(initial_state)
+        with span("rag.chat"):
+            result = rag_app.invoke(initial_state)
     except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Erro ao executar o grafo RAG: {exc}",
-        ) from exc
+        logger.error("RAG request failed: %s", type(exc).__name__)
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Erro ao executar o grafo RAG.") from None
 
     return ChatResponse(
         question=result["question"],

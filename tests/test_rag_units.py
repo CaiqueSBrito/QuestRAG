@@ -61,35 +61,21 @@ class RagUnitsTest(unittest.TestCase):
         self.assertEqual(result["retrieval_score"], [0.7, 0.9])
         self.assertEqual(result["reranked_score"], [0.6, 0.2])
 
-    def test_ingest_service_indexes_normalized_documents(self) -> None:
-        indexed_documents = None
+    def test_ingest_scopes_chunk_ids_and_metadata_to_the_tenant(self) -> None:
+        def chunks():
+            return [Document(page_content="Texto", metadata={"source": "arquivo.pdf", "page": 0, "chunk_id": "c1"})]
 
-        def fake_normalize_pdf(file_path: str, source_name: str | None = None) -> list[Document]:
-            return [
-                Document(
-                    page_content="Texto",
-                    metadata={"source": source_name, "page": 0, "chunk_id": "chunk-1"},
-                )
-            ]
-
-        def fake_get_vector_store(document: list[Document] | None = None):
-            nonlocal indexed_documents
-            indexed_documents = document
-            return object()
-
-        original_normalize_pdf = ingest_module.normalize_pdf
-        original_get_vector_store = ingest_module.get_vector_store
-        ingest_module.normalize_pdf = fake_normalize_pdf
-        ingest_module.get_vector_store = fake_get_vector_store
-
-        try:
-            result = ingest_module.ingest_service("temp.pdf", source_name="arquivo.pdf")
-        finally:
-            ingest_module.normalize_pdf = original_normalize_pdf
-            ingest_module.get_vector_store = original_get_vector_store
-
+        with (
+            patch.object(ingest_module, "pdf_loader"),
+            patch.object(ingest_module, "chunker", side_effect=lambda _: chunks()),
+            patch.object(ingest_module, "get_vector_store") as store,
+        ):
+            for tenant in ("a", "b"):
+                result = ingest_module.ingest_service("temp.pdf", source_name="arquivo.pdf", tenant=tenant)
         self.assertEqual(result, {"document_source": "arquivo.pdf", "chunks_count": 1})
-        self.assertEqual(indexed_documents[0].metadata["source"], "arquivo.pdf")
+        indexed = [call.kwargs["document"][0].metadata for call in store.call_args_list]
+        self.assertEqual([item["chunk_id"] for item in indexed], ["a:c1", "b:c1"])
+        self.assertEqual([item["tenant_id"] for item in indexed], ["a", "b"])
 
     def test_context_validation_requires_sufficient_confidence_and_evidence(self) -> None:
         state = {

@@ -1,4 +1,5 @@
 from langgraph.graph import START, END, StateGraph
+from app.core.telemetry import traced_node
 from app.state.chat_state import ChatState
 from app.nodes.validate_context_node import validate_context_node
 from app.nodes.retrieve_node import retrieve_node
@@ -37,11 +38,11 @@ def route_after_fallback(state: ChatState) -> str:
 workflow = StateGraph(ChatState)
 
 
-workflow.add_node("validate", validate_context_node)
-workflow.add_node("retrieve", retrieve_node)
-workflow.add_node("rerank", rerank_node)
-workflow.add_node("generate", generate_node)
-workflow.add_node("fallback", fallback_node)
+workflow.add_node("validate", traced_node("validate", validate_context_node))
+workflow.add_node("retrieve", traced_node("retrieve", retrieve_node))
+workflow.add_node("rerank", traced_node("rerank", rerank_node))
+workflow.add_node("generate", traced_node("generate", generate_node))
+workflow.add_node("fallback", traced_node("fallback", fallback_node))
 
 workflow.add_edge(START, "retrieve")
 workflow.add_edge("retrieve", "validate")

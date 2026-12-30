@@ -318,12 +318,21 @@ async function uploadFile(file) {
 
         const data = await res.json();
 
+        let job = data;
+        while (job.status === "queued" || job.status === "processing") {
+            progressStatus.textContent = job.status === "queued" ? "Na fila..." : "Indexando...";
+            await new Promise((resolve) => setTimeout(resolve, 700));
+            const poll = await fetch(`${API_BASE}/documents/jobs/${data.job_id}`);
+            if (!poll.ok) throw new Error("Falha ao consultar ingestão");
+            job = await poll.json();
+        }
+        if (job.status !== "completed") throw new Error(job.error_code === "no_text" ? "O PDF não contém texto extraível." : "Falha ao indexar documento");
         progressFill.style.width = "100%";
-        progressStatus.textContent = `✓ ${data.chunks_count} chunks indexados com sucesso!`;
+        progressStatus.textContent = `✓ ${job.chunks_count} chunks indexados com sucesso!`;
         progressStatus.className = "progress-status success";
 
-        addHistoryItem(data);
-        uploadedDocs.push(data);
+        addHistoryItem(job);
+        uploadedDocs.push(job);
 
         setTimeout(() => {
             uploadProgress.classList.add("hidden");
@@ -357,7 +366,7 @@ function addHistoryItem(data) {
         </div>
         <div class="history-item-info">
             <div class="history-item-name">${escapeHtml(data.filename)}</div>
-            <div class="history-item-detail">${data.chunks_count} chunks • ${data.document_source}</div>
+            <div class="history-item-detail">${data.chunks_count} chunks</div>
         </div>
         <span class="history-item-badge">${data.status || "indexed"}</span>
     `;

@@ -21,5 +21,8 @@ def get_vector_store(document: list[Document] | None = None, *, client: ClientAP
     return store
 
 
-def get_document_from_vectorstore(query: str, metadata_filter: dict | None = None) -> list[tuple[Document, float]]:
-    return get_vector_store().similarity_search_with_relevance_scores(query, k=CANDIDATES, filter=metadata_filter)
+def get_document_from_vectorstore(query: str, metadata_filter: dict | None = None, *, tenant: str) -> list[tuple[Document, float]]:
+    tenant_filter = {"tenant_id": tenant}
+    if metadata_filter:
+        tenant_filter = {"$and": [tenant_filter, metadata_filter]}
+    return get_vector_store().similarity_search_with_relevance_scores(query, k=CANDIDATES, filter=tenant_filter)

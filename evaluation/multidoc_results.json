@@ -1,0 +1,401 @@
+{
+  "generated_at": "2026-12-30T19:15:30+00:00",
+  "chunks": 140,
+  "documents": 11,
+  "candidates": 20,
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "device": "CPU, Intel(R) Core(TM) 5 210H",
+  "rows": [
+    {
+      "source": "sample.pdf",
+      "question": "Que tipo de normas o código estabelece e qual é seu interesse?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 17.25,
+      "rerank_ms": 742.36
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Quem é considerado consumidor segundo a definição principal?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 22.79,
+      "rerank_ms": 1176.61
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Quais atividades podem caracterizar um fornecedor?",
+      "vector_rank": 5,
+      "reranked_rank": 1,
+      "retrieve_ms": 21.54,
+      "rerank_ms": 1261.57
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Qual princípio reconhece a posição vulnerável do consumidor?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 19.59,
+      "rerank_ms": 1265.78
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Que assistência jurídica deve ser mantida para consumidor carente?",
+      "vector_rank": 5,
+      "reranked_rank": 1,
+      "retrieve_ms": 19.59,
+      "rerank_ms": 1214.26
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Que informação deve ser clara sobre produtos e serviços?",
+      "vector_rank": 8,
+      "reranked_rank": 1,
+      "retrieve_ms": 17.86,
+      "rerank_ms": 1226.52
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Além de tratados internacionais, de onde podem decorrer outros direitos?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 19.28,
+      "rerank_ms": 1244.69
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Que riscos são excepcionados da proibição geral do art. 8º?",
+      "vector_rank": 3,
+      "reranked_rank": 1,
+      "retrieve_ms": 40.01,
+      "rerank_ms": 1263.78
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Como deve ser comunicada a nocividade potencial de um produto?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 18.63,
+      "rerank_ms": 1178.91
+    },
+    {
+      "source": "sample.pdf",
+      "question": "O que o fornecedor deve fazer ao descobrir periculosidade após colocar o produto no mercado?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 23.53,
+      "rerank_ms": 1260.85
+    },
+    {
+      "source": "sample.pdf",
+      "question": "A responsabilidade do fabricante por defeito depende de prova de culpa?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 16.03,
+      "rerank_ms": 976.66
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Quando o comerciante responde por produto perecível?",
+      "vector_rank": 4,
+      "reranked_rank": 1,
+      "retrieve_ms": 17.7,
+      "rerank_ms": 1137.01
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Como responde o fornecedor por defeitos na prestação de serviços?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 16.14,
+      "rerank_ms": 952.08
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Quem se equipara ao consumidor para efeitos da seção sobre fato do produto?",
+      "vector_rank": 9,
+      "reranked_rank": 1,
+      "retrieve_ms": 49.63,
+      "rerank_ms": 1156.12
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Qual prazo máximo inicial para sanar vício do produto antes das alternativas do consumidor?",
+      "vector_rank": 2,
+      "reranked_rank": 1,
+      "retrieve_ms": 10.87,
+      "rerank_ms": 948.75
+    },
+    {
+      "source": "sample.pdf",
+      "question": "O que pode ser exigido se o conteúdo líquido for inferior ao indicado?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 10.42,
+      "rerank_ms": 1093.9
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Que solução pode ser pedida para serviço com vício de qualidade?",
+      "vector_rank": 2,
+      "reranked_rank": 1,
+      "retrieve_ms": 10.46,
+      "rerank_ms": 1013.36
+    },
+    {
+      "source": "sample.pdf",
+      "question": "Qual continuidade é exigida dos serviços públicos essenciais?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 16.05,
+      "rerank_ms": 829.67
+    },
+    {
+      "source": "universidade-aurora.pdf",
+      "question": "Na Universidade Aurora, até quando dá para pausar o curso depois que as aulas começam?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 13.91,
+      "rerank_ms": 376.25
+    },
+    {
+      "source": "universidade-falésia.pdf",
+      "question": "Qual é o prazo da Universidade Falésia para suspender temporariamente os estudos?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.46,
+      "rerank_ms": 378.87
+    },
+    {
+      "source": "universidade-boreal.pdf",
+      "question": "Quanto preciso comparecer às aulas para não reprovar por falta na Universidade Boreal?",
+      "vector_rank": 12,
+      "reranked_rank": 1,
+      "retrieve_ms": 11.87,
+      "rerank_ms": 472.14
+    },
+    {
+      "source": "universidade-girassol.pdf",
+      "question": "Qual presença mínima a Universidade Girassol exige em cada matéria?",
+      "vector_rank": 6,
+      "reranked_rank": 1,
+      "retrieve_ms": 11.34,
+      "rerank_ms": 349.42
+    },
+    {
+      "source": "universidade-cedro.pdf",
+      "question": "Faltei à prova na Universidade Cedro. Em quanto tempo preciso pedir outra?",
+      "vector_rank": 11,
+      "reranked_rank": 1,
+      "retrieve_ms": 18.72,
+      "rerank_ms": 316.64
+    },
+    {
+      "source": "universidade-horizonte.pdf",
+      "question": "Quantas horas tenho para solicitar a reposição de uma avaliação perdida na Universidade Horizonte?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 19.55,
+      "rerank_ms": 339.04
+    },
+    {
+      "source": "universidade-delta.pdf",
+      "question": "Por quanto tempo posso ficar com um livro da biblioteca da Universidade Delta?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 10.43,
+      "rerank_ms": 302.02
+    },
+    {
+      "source": "universidade-ipê.pdf",
+      "question": "Qual o limite para devolver uma obra emprestada na Universidade Ipê?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.32,
+      "rerank_ms": 427.06
+    },
+    {
+      "source": "universidade-esmeralda.pdf",
+      "question": "Quanto se paga por dia ao atrasar um livro na Universidade Esmeralda?",
+      "vector_rank": 3,
+      "reranked_rank": 1,
+      "retrieve_ms": 10.31,
+      "rerank_ms": 331.47
+    },
+    {
+      "source": "universidade-jangada.pdf",
+      "question": "Qual é a penalidade diária por devolução atrasada na Universidade Jangada?",
+      "vector_rank": 12,
+      "reranked_rank": 1,
+      "retrieve_ms": 15.87,
+      "rerank_ms": 335.21
+    },
+    {
+      "source": "universidade-falésia.pdf",
+      "question": "Qual o valor da ajuda financeira mensal para alunos carentes da Universidade Falésia?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.55,
+      "rerank_ms": 309.42
+    },
+    {
+      "source": "universidade-aurora.pdf",
+      "question": "Quanto recebe por mês um aluno de baixa renda contemplado pela Universidade Aurora?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 10.9,
+      "rerank_ms": 356.02
+    },
+    {
+      "source": "universidade-girassol.pdf",
+      "question": "Quantas horas de estágio são necessárias para se formar na Universidade Girassol?",
+      "vector_rank": 2,
+      "reranked_rank": 1,
+      "retrieve_ms": 16.72,
+      "rerank_ms": 396.35
+    },
+    {
+      "source": "universidade-boreal.pdf",
+      "question": "Qual a carga mínima de prática supervisionada na Universidade Boreal?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.04,
+      "rerank_ms": 265.35
+    },
+    {
+      "source": "universidade-horizonte.pdf",
+      "question": "Quanto tempo antes da apresentação a banca recebe o TCC na Universidade Horizonte?",
+      "vector_rank": 8,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.09,
+      "rerank_ms": 312.08
+    },
+    {
+      "source": "universidade-cedro.pdf",
+      "question": "Com que antecedência devo entregar a monografia aos avaliadores na Universidade Cedro?",
+      "vector_rank": null,
+      "reranked_rank": null,
+      "retrieve_ms": 15.36,
+      "rerank_ms": 271.76
+    },
+    {
+      "source": "universidade-ipê.pdf",
+      "question": "Depois do fim do semestre, quando acontece a formatura na Universidade Ipê?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 16.29,
+      "rerank_ms": 325.28
+    },
+    {
+      "source": "universidade-delta.pdf",
+      "question": "Em quanto tempo é realizada a cerimônia de formatura da Universidade Delta?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.46,
+      "rerank_ms": 347.71
+    },
+    {
+      "source": "universidade-jangada.pdf",
+      "question": "Quantos créditos preciso ter para mudar de outra faculdade para a Universidade Jangada?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.9,
+      "rerank_ms": 317.18
+    },
+    {
+      "source": "universidade-esmeralda.pdf",
+      "question": "Qual o mínimo já cursado para entrar por transferência na Universidade Esmeralda?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.48,
+      "rerank_ms": 315.15
+    },
+    {
+      "source": "universidade-aurora.pdf",
+      "question": "Por quanto tempo posso reservar um computador na Universidade Aurora?",
+      "vector_rank": 2,
+      "reranked_rank": 1,
+      "retrieve_ms": 13.88,
+      "rerank_ms": 300.71
+    },
+    {
+      "source": "universidade-falésia.pdf",
+      "question": "Qual a duração máxima de uso individual de uma máquina do laboratório da Universidade Falésia?",
+      "vector_rank": 1,
+      "reranked_rank": 1,
+      "retrieve_ms": 14.57,
+      "rerank_ms": 318.02
+    },
+    {
+      "source": "universidade-cedro.pdf",
+      "question": "Não concordo com minha nota na Universidade Cedro. Até quando posso recorrer?",
+      "vector_rank": 4,
+      "reranked_rank": 1,
+      "retrieve_ms": 16.68,
+      "rerank_ms": 422.25
+    },
+    {
+      "source": "universidade-horizonte.pdf",
+      "question": "Qual é o prazo para contestar o resultado de uma prova na Universidade Horizonte?",
+      "vector_rank": 2,
+      "reranked_rank": 1,
+      "retrieve_ms": 11.18,
+      "rerank_ms": 472.26
+    }
+  ],
+  "summary": {
+    "all": {
+      "questions": 42,
+      "recall_at_20": 41,
+      "vector_hits": {
+        "1": 23,
+        "3": 30,
+        "5": 34
+      },
+      "reranked_hits": {
+        "1": 41,
+        "3": 41,
+        "5": 41
+      }
+    },
+    "consumer_code": {
+      "questions": 18,
+      "recall_at_20": 18,
+      "vector_hits": {
+        "1": 10,
+        "3": 13,
+        "5": 16
+      },
+      "reranked_hits": {
+        "1": 18,
+        "3": 18,
+        "5": 18
+      }
+    },
+    "synthetic_regulations": {
+      "questions": 24,
+      "recall_at_20": 23,
+      "vector_hits": {
+        "1": 13,
+        "3": 17,
+        "5": 18
+      },
+      "reranked_hits": {
+        "1": 23,
+        "3": 23,
+        "5": 23
+      }
+    },
+    "latency_ms": {
+      "retrieve": {
+        "p50": 15.36,
+        "p95": 23.53
+      },
+      "rerank": {
+        "p50": 422.25,
+        "p95": 1261.57
+      }
+    }
+  }
+}
