@@ -1,275 +1,94 @@
 # QuestRAG
 
-Sistema RAG para geracao de cadernos de questoes para concursos publicos.
+[![Tests](https://github.com/CaiqueSBrito/QuestRAG/actions/workflows/tests.yml/badge.svg)](https://github.com/CaiqueSBrito/QuestRAG/actions/workflows/tests.yml)
 
-O projeto combina FastAPI, LangGraph, LangChain, ChromaDB Cloud, embeddings HuggingFace, reranker CrossEncoder e Gemini para ingerir PDFs, recuperar contexto, validar se o material sustenta o pedido do usuario e gerar respostas com base nas fontes indexadas.
+Turn a study PDF into practice questions with a commented answer key in Brazilian Portuguese. QuestRAG returns the passages, chunk IDs and scores behind the answer so you can check what the model used.
 
-## Estado Atual
+On [18 labeled questions](evaluation/questions.json) about Brazil's Consumer Defense Code, the cross-encoder moved the correct passage into first place on **18/18 queries**, up from **10/18** with vector search alone. [Reproduce the comparison](#retrieval-evaluation) locally without an LLM key.
 
-Implementado:
+## One real request
 
-- API FastAPI com `/health`, `/documents/ingest` e `/chat`
-- Ingestao de PDFs via arquivo temporario, sem persistir o PDF localmente
-- Normalizacao de metadados com `source`, `page` e `chunk_id`
-- Indexacao de chunks no ChromaDB Cloud
-- Busca vetorial com LangChain Chroma
-- Grafo LangGraph com retrieve, validacao, fallback, rerank e geracao
-- Validacao estruturada de contexto com Gemini e heuristica local de apoio
-- Retentativas de recuperacao quando o contexto nao e suficiente
-- Reranking com CrossEncoder
-- Geracao final com Gemini `gemini-2.5-flash`
-- Frontend estatico para upload de PDF e chat
-- Servidor local do frontend com proxy para a API
-- Testes unitarios com mocks para rotas, ingestao, chunking, organizacao de retrieval, validacao e roteamento
-- Script auxiliar para gerar documentacao do projeto em vault Obsidian
+I uploaded [sample.pdf](evaluation/sample.pdf) through `POST /documents/ingest` (HTTP 201, 20 chunks), then called `POST /chat` (HTTP 200). This run used local Chroma, CPU inference and `google/gemini-2.5-flash-lite` through OpenRouter. Both routes ran in-process through FastAPI's TestClient, without mocks.
 
-Ainda exige validacao externa antes de uso em producao:
+**Request**
 
-- Credenciais reais do ChromaDB Cloud
-- `GEMINI_API_KEY` valida
-- Download/cache local dos modelos de embedding e rerank
-- Teste ponta a ponta com PDF real
-- Revisao de seguranca, CORS, autenticacao, limites de upload e observabilidade
+> Crie uma questão de verdadeiro ou falso sobre o prazo máximo para sanar um vício do produto, conforme o art. 18, § 1º do CDC. Cite o prazo no gabarito.
 
-## Arquitetura
+**Generated statement**
 
-```text
-Upload de PDF
- -> FastAPI /documents/ingest
- -> arquivo temporario
- -> PyPDFLoader
- -> normalizacao de metadata
- -> chunker
- -> ChromaDB Cloud
+> De acordo com o Art. 18, § 1º do Código de Defesa do Consumidor, o prazo máximo que o fornecedor tem para sanar um vício em produto durável ou não durável é de 15 dias.
 
-Pergunta do usuario
- -> FastAPI /chat
- -> retrieve_node
- -> validate_context_node
- -> fallback_node, se o contexto for insuficiente
- -> nova tentativa de retrieve, enquanto houver max_attempts
- -> rerank_node
- -> generate_node
- -> resposta com fontes e metadados de validacao
+**Answer key**
+
+> Falso. O prazo máximo para que o fornecedor sane o vício do produto é de 30 dias, conforme estabelecido no Art. 18, § 1º do Código de Defesa do Consumidor. Caso o vício não seja sanado nesse período, o consumidor pode exigir a substituição do produto, a restituição da quantia paga ou o abatimento proporcional do preço. (sample.pdf)
+
+**How to check it:** the first reranked chunk (`8dadbdd5121f3e3b`, PDF page 15) contains “Não sendo o vício sanado no prazo máximo de trinta dias”. Validation returned `sufficient` on the first retrieval attempt. The model deliberately used a false statement for the quiz; the answer key corrects it. Wording can vary between runs.
+
+## Retrieval evaluation
+
+```bash
+# From the repository root, with Python 3.12
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m evaluation.retrieval
 ```
 
-O PDF enviado pela API nao e persistido localmente. Ele e salvo apenas em diretorio temporario durante a leitura e removido no final da requisicao. O armazenamento permanente dos chunks, embeddings e metadados acontece no ChromaDB.
+The first run downloads the tokenizer and model weights. The [evaluation script](evaluation/retrieval.py) builds an in-memory Chroma index, prints the rank for each question and compares both orderings of the same candidate pool. It does not write to your application index or call an LLM.
 
-## Estrutura
+| Hit rate | Vector search | After reranking | Change |
+| --- | ---: | ---: | ---: |
+| Hit@1 | 10/18 (55.6%) | 18/18 (100%) | +44.4 pp |
+| Hit@3 | 13/18 (72.2%) | 18/18 (100%) | +27.8 pp |
+| Hit@5 | 16/18 (88.9%) | 18/18 (100%) | +11.1 pp |
 
-```text
-app/
-  api/routes/       Rotas FastAPI
-  core/             Configuracoes e componentes compartilhados
-  graphs/           Orquestracao LangGraph
-  integrations/     Clientes e integracoes externas
-  models/           Entidades de dominio reservadas
-  nodes/            Etapas executaveis do fluxo RAG
-  prompts/          Prompts reutilizaveis
-  rag/              Loaders e chunking
-  repositories/     Acesso a dados e vectorstore
-  schemas/          Contratos Pydantic
-  services/         Regras e coordenacao de negocio
-  state/            Estado compartilhado do grafo
-  utils/            Utilitarios
+A hit means at least one of the first *k* chunks contains the labeled evidence **on the labeled PDF page**. Matching ignores whitespace and case. Overlapping chunks can both qualify; a label that no longer matches the PDF stops the run. For example, the evidence about liability for perishable products (Art. 13) moved from rank 4 to rank 1.
 
-frontend/
-  index.html        Interface web
-  app.js            Logica de chat, upload e health check
-  style.css         Estilos responsivos
-  serve.py          Servidor local com proxy para o backend
+- **Corpus:** a 20-page study PDF prepared from selected excerpts of [Lei nº 8.078/1990](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), one article per page. It is not the official publication or the complete statute.
+- **Models:** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` for normalized embeddings and `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` for pair scoring.
+- **Scope:** 20 chunks and a candidate limit of 20 mean every passage was available to the reranker. This small, single-document benchmark measures ordering, not recall over a large corpus, generated answer quality or performance on unseen domains.
 
-tests/
-  test_api_routes.py
-  test_rag_units.py
+## Run the application
 
-scripts/
-  generate_obsidian_project_docs.py
-```
+Copy `.env.example` to `.env` and set **one** key for chat: `OPENROUTER_API_KEY` (Flash Lite by default) or `GEMINI_API_KEY` (direct Gemini 2.5 Flash, takes precedence). Ingestion and the retrieval benchmark need neither. Validation and generation send the request and retrieved text to the selected provider and may incur charges.
 
-## Variaveis de Ambiente
-
-Copie `.env.example` para `.env` e preencha:
-
-```env
-GEMINI_API_KEY=
-EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-RERANKER_MODEL=BAAI/bge-reranker-base
-CHROMA_API_KEY=
-CHROMA_TENANT=
-CHROMA_DATABASE=
-CHROMA_COLLECTION_NAME=rag_documents
-```
-
-Aliases aceitos em `settings.py`:
-
-- `CHROMA_API_KEY` ou `CHROMA_DB_KEY`
-- `CHROMA_TENANT` ou `TENANT`
-- `CHROMA_DATABASE` ou `DATABASE`
-
-## Como Rodar a API
-
-```powershell
-venv\Scripts\activate
+```bash
+# After the Python setup above
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Swagger:
+Alternatively, run the API in Docker with persistent storage and model cache:
 
-```text
-http://127.0.0.1:8000/docs
+```bash
+docker build -t questrag .
+docker run --rm --env-file .env -p 127.0.0.1:8000:8000 \
+  -v questrag-data:/app/.chroma -v questrag-cache:/home/app/.cache questrag
 ```
 
-Health check:
+Open [Swagger UI](http://127.0.0.1:8000/docs) or run `python frontend/serve.py` in another terminal for the [local web client](http://127.0.0.1:3000). To reproduce the example against an empty collection:
 
-```powershell
-curl http://127.0.0.1:8000/health
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/documents/ingest -F 'file=@evaluation/sample.pdf'
+curl -fsS http://127.0.0.1:8000/chat -H 'Content-Type: application/json' \
+  -d '{"question":"Crie uma questão de verdadeiro ou falso sobre o prazo máximo para sanar um vício do produto, conforme o art. 18, § 1º do CDC. Cite o prazo no gabarito.","max_attempts":2}'
 ```
 
-Resposta:
+Chroma persists text, embeddings and metadata under `.chroma/` by default. For Chroma Cloud, set `CHROMA_API_KEY`, `CHROMA_TENANT` and `CHROMA_DATABASE` together. Set `CHROMA_COLLECTION_NAME` to a new collection and reindex when switching embedding models; equal vector dimensions do not imply compatible embeddings.
 
-```json
-{
-  "status": "ok"
-}
+## How it works
+
+1. **Ingest:** FastAPI writes a temporary PDF, extracts text with pypdf and splits each page into 500-token windows with 50-token overlap. The API deletes the temporary file after ingestion. Chunk IDs derive from the source, page, window index and text prefix.
+2. **Retrieve and validate:** [LangGraph](app/graphs/rag_graph.py) retrieves up to 20 passages. A structured model verdict requires evidence and a confidence of at least 0.65 for `sufficient` or 0.45 for `partial`. A local term-overlap heuristic can accept context if model validation fails or rejects it.
+3. **Retry or rerank:** rejected chunks are excluded on the next attempt. Exhausting the attempt budget returns an insufficient-context message. For accepted context, the cross-encoder keeps up to eight nonnegative results, or the best five if all scores are negative.
+4. **Generate:** Gemini receives the selected text, filenames and student request. In the response, `context`, `sources`, `chunk_id`, `retrieval_score` and `reranked_score` follow the same reranked order.
+
+## Tests and limits
+
+```bash
+python -m unittest discover -s tests
 ```
 
-## Como Rodar o Frontend
+[GitHub Actions](.github/workflows/tests.yml) runs the unit and API tests on pushes and pull requests. These tests use local fixtures and doubles, not paid calls or model weights. The tokenizer can require a first-use download. The retrieval benchmark and live example are separate from CI.
 
-Com a API rodando em `127.0.0.1:8000`, execute:
-
-```powershell
-venv\Scripts\python.exe frontend\serve.py
-```
-
-Acesse:
-
-```text
-http://127.0.0.1:3000
-```
-
-O servidor do frontend entrega os arquivos estaticos e faz proxy para:
-
-- `/health`
-- `/chat`
-- `/documents/ingest`
-
-## Ingerir PDF
-
-```powershell
-curl -X POST "http://127.0.0.1:8000/documents/ingest" `
-  -F "file=@C:\caminho\arquivo.pdf"
-```
-
-Resposta esperada:
-
-```json
-{
-  "filename": "arquivo.pdf",
-  "document_source": "arquivo.pdf",
-  "chunks_count": 12,
-  "status": "indexed"
-}
-```
-
-Regras atuais:
-
-- O endpoint aceita apenas arquivos com extensao `.pdf`
-- O nome salvo em `document_source` usa o nome seguro do arquivo enviado
-- O arquivo temporario e removido ao final da requisicao
-
-## Fazer Pergunta
-
-```powershell
-curl -X POST "http://127.0.0.1:8000/chat" `
-  -H "Content-Type: application/json" `
-  -d "{\"question\":\"Crie 5 questoes sobre o conteudo do documento\",\"max_attempts\":3}"
-```
-
-Resposta esperada:
-
-```json
-{
-  "question": "Crie 5 questoes sobre o conteudo do documento",
-  "response": "...",
-  "context": ["..."],
-  "sources": ["arquivo.pdf"],
-  "chunk_id": ["..."],
-  "retrieval_attempts": 1,
-  "max_attempts": 3,
-  "retrieval_score": [0.82],
-  "reranked_score": [0.76],
-  "valid_context": true,
-  "validation_confidence": 0.9,
-  "validation_reason": "O contexto recuperado contem trechos relacionados ao tema solicitado.",
-  "validation_answerability": "sufficient",
-  "validation_evidence": ["trecho relevante"]
-}
-```
-
-Campos de validacao:
-
-- `valid_context`: indica se o contexto foi aceito para geracao
-- `validation_answerability`: pode ser `sufficient`, `partial` ou `insufficient`
-- `validation_confidence`: confianca numerica entre `0.0` e `1.0`
-- `validation_reason`: justificativa curta da decisao
-- `validation_evidence`: trechos usados como evidencia
-
-## Fluxo de Validacao
-
-O `validate_context_node` combina duas estrategias:
-
-- Validacao local: compara termos da pergunta com termos dos contextos recuperados e usa scores de retrieval como apoio.
-- Validacao com Gemini: pede uma resposta JSON estruturada contendo `answerability`, `confidence`, `reason` e `evidence`.
-
-Um contexto e aceito quando:
-
-- `answerability` e `sufficient`, `confidence >= 0.65` e ha evidencias; ou
-- `answerability` e `partial`, `confidence >= 0.45` e ha evidencias.
-
-Se o Gemini falhar, a validacao local pode aprovar o contexto quando houver evidencia suficiente. Caso contrario, o fluxo segue para fallback.
-
-## Fallback e Retentativas
-
-Quando o contexto e rejeitado:
-
-- O contexto recuperado e registrado em `context_excluded`
-- Os dados transitorios da tentativa sao limpos
-- O grafo tenta recuperar novamente enquanto `retrieval_attempts < max_attempts`
-- Ao atingir o limite, a resposta informa que o contexto nao contem informacoes suficientes para criar um caderno confiavel
-
-## Reranking
-
-O `rerank_node` usa o servico `score_query_passage_pairs`, baseado em CrossEncoder, para pontuar pares pergunta-contexto.
-
-Comportamento atual:
-
-- Ordena os contextos por `rerank_score`
-- Mantem ate 8 contextos com score maior ou igual a `0.0`
-- Se nenhum contexto passar pelo filtro, usa os 5 melhores contextos como fallback
-
-## Testes
-
-Os testes locais usam mocks para validar partes do sistema sem depender de ChromaDB Cloud, Gemini ou download real de modelos.
-
-```powershell
-venv\Scripts\python.exe -m unittest discover -s tests
-```
-
-Cobertura atual dos testes:
-
-- Rotas de chat e ingestao
-- Uso de arquivo temporario na ingestao
-- Chunking com preservacao de metadados
-- Organizacao de documentos recuperados
-- Validacao estruturada de contexto
-- Parsing de resposta JSON da validacao
-- Decisoes de roteamento apos validacao
-
-## Limitacoes Conhecidas
-
-- Nao ha autenticacao nos endpoints
-- Nao ha limite explicito de tamanho de upload no codigo da rota
-- O frontend e estatico e voltado para desenvolvimento local
-- A API depende de servicos externos e credenciais para execucao ponta a ponta
-- Arquivos em `models/`, alguns `repositories/` e algumas integracoes LLM ainda estao reservados para evolucao futura
+This is a local study tool. Scanned PDFs need OCR first. One collection is shared across requests, with no per-user isolation, authentication or upload size cap. Do not expose the server publicly or upload sensitive documents. The context check is heuristic, not a guarantee of factual accuracy; verify the answer key against the cited passage.

@@ -3,10 +3,9 @@ import re
 import unicodedata
 from typing import Literal
 
-from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field, ValidationError
 
-from app.core.settings import settings
+from app.integrations.llm.gemini_client import complete
 from app.state.chat_state import ChatState
 
 MIN_SUFFICIENT_CONFIDENCE = 0.65
@@ -264,24 +263,17 @@ def validate_context_node(state: ChatState) -> ChatState:
         retrieval_scores=state.get("retrieval_score") or [],
     )
     prompt = _build_validation_prompt(question, context)
-    llm = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
-        api_key=settings.GEMINI_API_KEY,
-        temperature=0,
-    )
-
     try:
-        response = llm.invoke(prompt)
-        llm_validation = _parse_validation_response(response.content)
+        llm_validation = _parse_validation_response(complete(prompt))
         validation = _select_validation_result(llm_validation, local_validation)
-    except Exception as exc:
+    except Exception:
         if _is_accepted(local_validation):
             validation = local_validation
         else:
             validation = ContextValidation(
                 answerability="insufficient",
                 confidence=0.0,
-                reason=f"Falha ao validar contexto de forma estruturada: {exc}",
+                reason="Falha ao validar contexto de forma estruturada.",
                 evidence=[],
             )
 

@@ -1,18 +1,10 @@
-from collections.abc import Sequence
+from functools import cache
 
 from sentence_transformers import CrossEncoder
 
 from app.core.settings import settings
 
-_cross_encoder: CrossEncoder | None = None
 
-
+@cache
 def get_cross_encoder_client() -> CrossEncoder:
-    global _cross_encoder
-
-    if _cross_encoder is None:
-        _cross_encoder = CrossEncoder(
-            model_name=settings.RERANKER_MODEL,
-        )
-
-    return _cross_encoder
+    return CrossEncoder(settings.RERANKER_MODEL)

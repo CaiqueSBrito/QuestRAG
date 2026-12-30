@@ -48,4 +48,7 @@ def rerank_node(state: ChatState) -> ChatState:
 
     state["reranked_context"] = [item["context"] for item in filtered_passages]
     state["reranked_score"] = [item["rerank_score"] for item in filtered_passages]
+    state["sources"] = [item["source"] for item in filtered_passages]
+    state["chunk_id"] = [item["chunk_id"] for item in filtered_passages]
+    state["retrieval_score"] = [item["retrieval_score"] for item in filtered_passages]
     return state

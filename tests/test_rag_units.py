@@ -1,13 +1,5 @@
-import os
 import unittest
-
-os.environ.setdefault("GEMINI_API_KEY", "test")
-os.environ.setdefault("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-os.environ.setdefault("RERANKER_MODEL", "BAAI/bge-reranker-base")
-os.environ.setdefault("CHROMA_API_KEY", "test")
-os.environ.setdefault("CHROMA_TENANT", "test")
-os.environ.setdefault("CHROMA_DATABASE", "test")
-os.environ.setdefault("CHROMA_COLLECTION_NAME", "test_collection")
+from unittest.mock import patch
 
 from langchain_core.documents import Document
 
@@ -21,6 +13,7 @@ from app.nodes.validate_context_node import (
     _parse_validation_response,
 )
 from app.graphs.rag_graph import route_after_validate
+from app.nodes.rerank_node import rerank_node
 
 
 class RagUnitsTest(unittest.TestCase):
@@ -51,6 +44,22 @@ class RagUnitsTest(unittest.TestCase):
         self.assertEqual(result["sources"], ["arquivo.pdf"])
         self.assertEqual(result["chunk_id"], ["chunk-1"])
         self.assertEqual(result["retrieval_score"], [0.91])
+
+    def test_reranking_keeps_source_ids_and_scores_with_surviving_passages(self) -> None:
+        state = {
+            "question": "Qual é o prazo?",
+            "context": ["A", "B", "C"],
+            "sources": ["a.pdf", "b.pdf", "c.pdf"],
+            "chunk_id": ["a1", "b1", "c1"],
+            "retrieval_score": [0.9, 0.8, 0.7],
+        }
+        with patch("app.nodes.rerank_node.score_query_passage_pairs", return_value=[0.2, -1, 0.6]):
+            result = rerank_node(state)
+        self.assertEqual(result["reranked_context"], ["C", "A"])
+        self.assertEqual(result["sources"], ["c.pdf", "a.pdf"])
+        self.assertEqual(result["chunk_id"], ["c1", "a1"])
+        self.assertEqual(result["retrieval_score"], [0.7, 0.9])
+        self.assertEqual(result["reranked_score"], [0.6, 0.2])
 
     def test_ingest_service_indexes_normalized_documents(self) -> None:
         indexed_documents = None

@@ -1,0 +1,92 @@
+[
+  {
+    "question": "Que tipo de normas o código estabelece e qual é seu interesse?",
+    "page": 1,
+    "evidence": "ordem pública e interesse social"
+  },
+  {
+    "question": "Quem é considerado consumidor segundo a definição principal?",
+    "page": 2,
+    "evidence": "que adquire ou utiliza produto ou serviço como destinatário final"
+  },
+  {
+    "question": "Quais atividades podem caracterizar um fornecedor?",
+    "page": 3,
+    "evidence": "produção, montagem, criação, construção, transformação, importação, exportação, distribuição ou comercialização"
+  },
+  {
+    "question": "Qual princípio reconhece a posição vulnerável do consumidor?",
+    "page": 4,
+    "evidence": "reconhecimento da vulnerabilidade do consumidor no mercado de consumo"
+  },
+  {
+    "question": "Que assistência jurídica deve ser mantida para consumidor carente?",
+    "page": 5,
+    "evidence": "assistência jurídica, integral e gratuita para o consumidor carente"
+  },
+  {
+    "question": "Que informação deve ser clara sobre produtos e serviços?",
+    "page": 6,
+    "evidence": "especificação correta de quantidade, características, composição, qualidade, tributos incidentes e preço"
+  },
+  {
+    "question": "Além de tratados internacionais, de onde podem decorrer outros direitos?",
+    "page": 7,
+    "evidence": "dos princípios gerais do direito, analogia, costumes e eqüidade"
+  },
+  {
+    "question": "Que riscos são excepcionados da proibição geral do art. 8º?",
+    "page": 8,
+    "evidence": "os considerados normais e previsíveis em decorrência de sua natureza e fruição"
+  },
+  {
+    "question": "Como deve ser comunicada a nocividade potencial de um produto?",
+    "page": 9,
+    "evidence": "de maneira ostensiva e adequada"
+  },
+  {
+    "question": "O que o fornecedor deve fazer ao descobrir periculosidade após colocar o produto no mercado?",
+    "page": 10,
+    "evidence": "comunicar o fato imediatamente às autoridades competentes e aos consumidores"
+  },
+  {
+    "question": "A responsabilidade do fabricante por defeito depende de prova de culpa?",
+    "page": 11,
+    "evidence": "independentemente da existência de culpa"
+  },
+  {
+    "question": "Quando o comerciante responde por produto perecível?",
+    "page": 12,
+    "evidence": "não conservar adequadamente os produtos perecíveis"
+  },
+  {
+    "question": "Como responde o fornecedor por defeitos na prestação de serviços?",
+    "page": 13,
+    "evidence": "independentemente da existência de culpa"
+  },
+  {
+    "question": "Quem se equipara ao consumidor para efeitos da seção sobre fato do produto?",
+    "page": 14,
+    "evidence": "todas as vítimas do evento"
+  },
+  {
+    "question": "Qual prazo máximo inicial para sanar vício do produto antes das alternativas do consumidor?",
+    "page": 15,
+    "evidence": "prazo máximo de trinta dias"
+  },
+  {
+    "question": "O que pode ser exigido se o conteúdo líquido for inferior ao indicado?",
+    "page": 16,
+    "evidence": "complementação do peso ou medida"
+  },
+  {
+    "question": "Que solução pode ser pedida para serviço com vício de qualidade?",
+    "page": 17,
+    "evidence": "a reexecução dos serviços, sem custo adicional e quando cabível"
+  },
+  {
+    "question": "Qual continuidade é exigida dos serviços públicos essenciais?",
+    "page": 18,
+    "evidence": "quanto aos essenciais, contínuos"
+  }
+]

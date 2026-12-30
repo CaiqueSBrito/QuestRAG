@@ -1,0 +1,21 @@
+# Deny everything by default; explicitly allow only runtime source and dependencies.
+*
+!.dockerignore
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+
+# Keep credentials, local state, caches, and generated artifacts out of the image.
+.env
+.env.*
+**/.env
+**/.env.*
+.chroma/
+**/.chroma/
+.cache/
+**/.cache/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.log

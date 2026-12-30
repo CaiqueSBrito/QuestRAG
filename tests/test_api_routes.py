@@ -1,14 +1,5 @@
-import os
 import unittest
 from pathlib import Path
-
-os.environ.setdefault("GEMINI_API_KEY", "test")
-os.environ.setdefault("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-os.environ.setdefault("RERANKER_MODEL", "BAAI/bge-reranker-base")
-os.environ.setdefault("CHROMA_API_KEY", "test")
-os.environ.setdefault("CHROMA_TENANT", "test")
-os.environ.setdefault("CHROMA_DATABASE", "test")
-os.environ.setdefault("CHROMA_COLLECTION_NAME", "test_collection")
 
 from fastapi.testclient import TestClient
 
